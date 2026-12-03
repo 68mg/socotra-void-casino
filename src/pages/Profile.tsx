@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Save } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
-import { PixelAvatar, Pixel } from '../components/Pixel';
+import { Pixel } from '../components/Pixel';
+import { McHead, McBody, MyAvatar, MC_NAME } from '../components/McHead';
 import { COSMETICS, rankFor, ACHIEVEMENTS } from '../services/progression';
 import { patch, sanitizeName, audit } from '../services/actions';
 import { GAME_BY_ID } from '../games/catalog';
@@ -14,6 +15,12 @@ export default function Profile() {
   const s = useStore((st) => st);
   const p = s.profile;
   const [form, setForm] = useState({ username: p.username, bio: p.bio, mcName: p.mcName, town: p.town, nation: p.nation });
+  // Preview the skin shortly after typing stops, rather than on every keystroke.
+  const [preview, setPreview] = useState(form.mcName);
+  useEffect(() => {
+    const t = setTimeout(() => setPreview(form.mcName.trim()), 450);
+    return () => clearTimeout(t);
+  }, [form.mcName]);
   const r = rankFor(s.xp);
   const eq = (slot: keyof typeof s.equipped) => COSMETICS.find((c) => c.id === s.equipped[slot]);
   const totals = useMemo(() => Object.values(s.stats).reduce((a, g) => ({ plays: a.plays + g.plays, wins: a.wins + g.wins }), { plays: 0, wins: 0 }), [s.stats]);
@@ -21,7 +28,11 @@ export default function Profile() {
   function save() {
     const username = sanitizeName(form.username);
     if (username.length < 3) return toast('Usernames need 3–16 letters, numbers or underscores.', 'error');
-    patch((st) => ({ ...st, profile: { ...st.profile, username, bio: form.bio.slice(0, 200), mcName: sanitizeName(form.mcName), town: form.town.slice(0, 40), nation: form.nation.slice(0, 40) } }));
+    const mcName = form.mcName.trim();
+    if (mcName && !MC_NAME.test(mcName)) return toast('Minecraft usernames are 3–16 letters, numbers or underscores.', 'error');
+    // A UUID linked from the EarthMC page belongs to the old name, so drop it when the name changes.
+    const mcUuid = mcName.toLowerCase() === p.mcName.toLowerCase() ? p.mcUuid : '';
+    patch((st) => ({ ...st, profile: { ...st.profile, username, bio: form.bio.slice(0, 200), mcName, mcUuid, town: form.town.slice(0, 40), nation: form.nation.slice(0, 40) } }));
     if (username !== p.username) audit('Username changed', username, `from ${p.username}`);
     toast('Profile saved', 'success');
   }
@@ -30,7 +41,7 @@ export default function Profile() {
       <div className="rounded-3xl overflow-hidden border border-white/5">
         <div className="h-32 sm:h-40" style={{ background: eq('banner')?.value ?? 'linear-gradient(135deg,#2b1656,#0D0A18 70%)' }} />
         <div className="bg-panel p-5 flex flex-wrap items-end gap-4 -mt-12">
-          <PixelAvatar seed={p.username} size={96} frame={eq('frame')?.value ?? '#B57BFF'} />
+          <MyAvatar size={96} frame={eq('frame')?.value ?? '#B57BFF'} />
           <div className="flex-1 min-w-[200px]">
             <h1 className="text-2xl font-extrabold" style={{ color: eq('nameColor')?.value }}>{p.username}</h1>
             {eq('title') && <div className="text-sm text-void">« {eq('title')!.value} »</div>}
@@ -65,7 +76,14 @@ export default function Profile() {
           <section className="panel p-4 space-y-3">
             <h2 className="font-bold">Edit profile</h2>
             <label className="block"><span className="label">Username</span><input className="input mt-1" value={form.username} maxLength={16} onChange={(e) => setForm({ ...form, username: e.target.value })} /></label>
-            <label className="block"><span className="label">Minecraft username (optional)</span><input className="input mt-1" value={form.mcName} maxLength={16} onChange={(e) => setForm({ ...form, mcName: e.target.value })} /></label>
+            <label className="block">
+              <span className="label">Minecraft username (optional)</span>
+              <span className="mt-1 flex items-center gap-2">
+                <McHead id={MC_NAME.test(preview) ? preview : ''} name={form.username} size={42} />
+                <input className="input" value={form.mcName} maxLength={16} placeholder="e.g. Notch" autoComplete="off" spellCheck={false} onChange={(e) => setForm({ ...form, mcName: sanitizeName(e.target.value) })} />
+              </span>
+              <span className="block text-xs text-muted mt-1">Your Minecraft skin becomes your profile picture. Java usernames only; skin changes can take a few hours to show.</span>
+            </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block"><span className="label">Town</span><input className="input mt-1" value={form.town} onChange={(e) => setForm({ ...form, town: e.target.value })} /></label>
               <label className="block"><span className="label">Nation</span><input className="input mt-1" value={form.nation} onChange={(e) => setForm({ ...form, nation: e.target.value })} /></label>
@@ -74,6 +92,16 @@ export default function Profile() {
             <label className="block"><span className="label">Bio</span><textarea className="input mt-1" rows={3} maxLength={200} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></label>
             <button className="btn-void w-full" onClick={save}><Save className="w-4 h-4" /> Save</button>
           </section>
+          {(p.mcUuid || p.mcName) && (
+            <section className="panel p-4 flex items-center gap-4 overflow-hidden" style={{ background: 'radial-gradient(ellipse at 30% 60%, rgba(139,92,246,.25), transparent 70%)' }}>
+              <McBody id={p.mcUuid || p.mcName} name={p.mcName} height={170} />
+              <div className="min-w-0">
+                <div className="label">Minecraft skin</div>
+                <div className="text-lg font-bold break-all">{p.mcName || 'Linked player'}</div>
+                <p className="text-xs text-muted mt-1">Used as your profile picture across Socotra Void Casino.</p>
+              </div>
+            </section>
+          )}
           <section className="panel p-4 space-y-2">
             <h2 className="font-bold">Privacy</h2>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.hideStats} onChange={(e) => patch((st) => ({ ...st, profile: { ...st.profile, hideStats: e.target.checked } }))} /> Hide my statistics from my public profile</label>

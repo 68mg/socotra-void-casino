@@ -129,5 +129,3 @@ export const getPlayers = (q: string[]) => call<EmcPlayer[]>('/players', { query
 export const getTowns = (q: string[]) => call<EmcTown[]>('/towns', { query: q.slice(0, 20) });
 export const getNations = (q: string[]) => call<EmcNation[]>('/nations', { query: q.slice(0, 20) });
 
-/** Minecraft head render for a player UUID (public, third-party). Falls back to the local pixel avatar on error. */
-export const headUrl = (uuid: string, size = 64) => `https://mc-heads.net/avatar/${encodeURIComponent(uuid)}/${size}`;

@@ -6,7 +6,8 @@ import {
   Globe2, LifeBuoy, Settings, ShieldCheck, Bell, Menu, X, ChevronsLeft, ChevronsRight, LogIn,
 } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
-import { PixelAvatar, GoldAmount, Logo } from '../components/Pixel';
+import { GoldAmount, Logo } from '../components/Pixel';
+import { MyAvatar } from '../components/McHead';
 import { patch } from '../services/actions';
 import { rankFor, COSMETICS } from '../services/progression';
 import { isOnline } from '../services/supabase';
@@ -144,7 +145,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             </Link>
             {isOnline() && !online.user && <Link to="/login" className="btn-void btn-sm"><LogIn className="w-4 h-4" /> Log in</Link>}
             <Link to="/profile" className="flex items-center gap-2" aria-label="My profile">
-              <PixelAvatar seed={profile.username} size={34} frame={frame} />
+              <MyAvatar size={34} frame={frame} />
               <span className="hidden sm:block leading-tight">
                 <span className="block text-sm font-semibold max-w-[120px] truncate">{profile.username}</span>
                 <span className="block text-[11px]" style={{ color: rank.rank.color }}>{rank.rank.name}</span>

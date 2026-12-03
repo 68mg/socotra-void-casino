@@ -14,7 +14,7 @@ export function Privacy() {
       <h2>Optional online accounts</h2>
       <p>If the operator connects the optional Supabase backend and you create an account, we store your email address (for login), username, Gold wallet, game rounds, achievements, cosmetics, friends and support tickets. Data is protected by row-level security so other players cannot read your private data. We do not sell data or use advertising trackers.</p>
       <h2>EarthMC data</h2>
-      <p>The EarthMC page reads public information from the official EarthMC API (api.earthmc.net) directly from your browser. We never request your Minecraft or Microsoft password. Player head images are loaded from mc-heads.net.</p>
+      <p>The EarthMC page reads public information from the official EarthMC API (api.earthmc.net) directly from your browser. We never request your Minecraft or Microsoft password. Minecraft skins — yours, if you add your Minecraft username, and those of players you look up — are loaded from the public skin service mc-heads.net, which receives that username or UUID.</p>
       <h2>Third parties</h2>
       <p>GitHub Pages hosts the website and may log IP addresses as part of normal web hosting. Google Fonts serves the fonts.</p>
       <h2>Your rights</h2>

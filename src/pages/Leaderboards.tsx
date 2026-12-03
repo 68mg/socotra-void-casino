@@ -4,6 +4,7 @@ import { fetchLeaderboard, isOnline } from '../services/supabase';
 import { rankFor } from '../services/progression';
 import { GAMES } from '../games/catalog';
 import { PixelAvatar, Pixel } from '../components/Pixel';
+import { MyAvatar } from '../components/McHead';
 import { num } from '../utils/format';
 
 export default function Leaderboards() {
@@ -31,7 +32,7 @@ export default function Leaderboards() {
         ) : (
           <div className="text-sm text-muted space-y-2">
             <p>{isOnline() ? (err ? 'Could not load the leaderboard right now.' : 'Loading…') : 'Community leaderboards open when player accounts launch. We never show made-up players or fake statistics, so for now it is just you.'}</p>
-            <div className="flex items-center gap-3 panel-2 px-3 py-2 text-white"><span className="w-6 text-center font-bold text-void">You</span><PixelAvatar seed={username} size={28} /><span className="flex-1 font-semibold">{username}</span><span className="text-xs" style={{ color: rankFor(xp).rank.color }}>{rankFor(xp).rank.name}</span><span className="tabular-nums">{num(xp)} XP</span></div>
+            <div className="flex items-center gap-3 panel-2 px-3 py-2 text-white"><span className="w-6 text-center font-bold text-void">You</span><MyAvatar size={28} /><span className="flex-1 font-semibold">{username}</span><span className="text-xs" style={{ color: rankFor(xp).rank.color }}>{rankFor(xp).rank.name}</span><span className="tabular-nums">{num(xp)} XP</span></div>
           </div>
         )}
       </section>

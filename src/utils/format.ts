@@ -12,3 +12,7 @@ export const ago = (ts: number) => {
 export const dateTime = (ts: number) => new Date(ts).toLocaleString();
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
+
+/** Strip MiniMessage tags (<gradient:…>, <#hex>, <bold>) and legacy &/§ colour codes from Minecraft text. */
+export const plainMcText = (t?: string | null) =>
+  (t ?? '').replace(/<[^>]*>/g, '').replace(/[&§][0-9a-fk-orx]/gi, '').replace(/\s+/g, ' ').trim();

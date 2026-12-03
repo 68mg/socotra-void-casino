@@ -26,6 +26,8 @@ export const ROOM_GAMES: Record<RoomGame, { name: string; desc: string; sprite: 
 export interface RoomPlayer {
   id: string;
   name: string;
+  /** Minecraft username or UUID, used to show the player's skin. */
+  mc?: string;
   bot?: boolean;
   spectator?: boolean;
   score: number;
@@ -196,7 +198,8 @@ export class Room {
     if (m.t === 'join') {
       if (s.players.some((p) => p.id === m.player.id)) return this.setState({ ...s, updatedAt: Date.now() }, true);
       const full = s.players.filter((p) => !p.spectator).length >= s.maxPlayers;
-      const player = { ...m.player, spectator: full || s.status !== 'waiting', score: 0, credits: 1000 };
+      const mc = typeof m.player.mc === 'string' && /^[A-Za-z0-9_-]{3,36}$/.test(m.player.mc) ? m.player.mc : undefined;
+      const player = { ...m.player, mc, spectator: full || s.status !== 'waiting', score: 0, credits: 1000 };
       this.setState({ ...s, players: [...s.players, player], chat: sys(s, `${player.name} joined${player.spectator ? ' as a spectator' : ''}`), updatedAt: Date.now() }, true);
     } else if (m.t === 'leave') this.removePlayer(m.id);
     else if (m.t === 'chat') this.setState({ ...s, chat: [...s.chat, m.msg].slice(-80), updatedAt: Date.now() }, true);

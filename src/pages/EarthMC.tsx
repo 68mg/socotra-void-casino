@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Search, RefreshCw, AlertTriangle } from 'lucide-react';
-import { getServer, getOnline, getPlayers, getTowns, getNations, headUrl, hasEarthmcAccess, ServerInfo, EmcPlayer, EmcTown, EmcNation, Ref } from '../services/earthmc';
-import { PixelAvatar } from '../components/Pixel';
+import { getServer, getOnline, getPlayers, getTowns, getNations, hasEarthmcAccess, ServerInfo, EmcPlayer, EmcTown, EmcNation, Ref } from '../services/earthmc';
+import { McHead, McHead3D } from '../components/McHead';
 import { patch } from '../services/actions';
 import { toast } from '../components/Toast';
-import { num } from '../utils/format';
-
-function Head({ uuid, name, size = 48 }: { uuid: string; name: string; size?: number }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <PixelAvatar seed={name} size={size} /> : <img src={headUrl(uuid, size * 2)} alt={`${name}'s Minecraft head`} width={size} height={size} className="rounded-lg pixelated" onError={() => setFailed(true)} loading="lazy" />;
-}
+import { num, plainMcText as plain } from '../utils/format';
 
 export default function EarthMC() {
   const [server, setServer] = useState<ServerInfo | null>(null);
@@ -40,7 +35,7 @@ export default function EarthMC() {
   }
   const linkProfile = (p: EmcPlayer) => {
     patch((s) => ({ ...s, profile: { ...s.profile, mcName: p.name, mcUuid: p.uuid, town: p.town?.name ?? '', nation: p.nation?.name ?? '' } }));
-    toast('Public EarthMC details copied to your profile. (No account access is involved.)', 'success');
+    toast('Linked! Your Minecraft skin is now your profile picture. (Public data only — no account access.)', 'success');
   };
   return (
     <div className="space-y-6">
@@ -72,15 +67,20 @@ export default function EarthMC() {
               if (kind === 'players') {
                 const p = r as EmcPlayer;
                 return (
-                  <div key={p.uuid} className="panel-2 p-4 flex gap-3">
-                    <Head uuid={p.uuid} name={p.name} />
-                    <div className="flex-1 min-w-0 text-sm">
-                      <div className="font-bold text-base">{p.title ? `${p.title} ` : ''}{p.name}{p.surname ? ` ${p.surname}` : ''} {p.status?.isOnline && <span className="chip bg-emerald/20 text-emerald">online</span>}</div>
-                      <div className="text-muted text-xs break-all">{p.uuid}</div>
-                      <div>Town: {p.town?.name ?? 'Nomad'}{p.status?.isMayor ? ' (Mayor)' : ''} · Nation: {p.nation?.name ?? '—'}{p.status?.isKing ? ' (Leader)' : ''}</div>
+                  <div key={p.uuid} className="panel-2 p-4 flex gap-4 items-start">
+                    <McHead3D id={p.uuid} name={p.name} size={72} />
+                    <div className="flex-1 min-w-0 text-sm space-y-1">
+                      <div className="font-bold text-base leading-snug break-words">
+                        {plain(p.title) && <span className="text-violet-200/90">{plain(p.title)} </span>}
+                        {p.name}
+                        {plain(p.surname) && <span className="text-muted font-semibold"> {plain(p.surname)}</span>}
+                        {p.status?.isOnline && <span className="chip bg-emerald/20 text-emerald ml-2 align-middle">online</span>}
+                      </div>
+                      <div className="text-muted text-[11px] font-mono break-all">{p.uuid}</div>
+                      <div className="break-words">Town: <b>{p.town?.name ?? 'Nomad'}</b>{p.status?.isMayor ? ' (Mayor)' : ''} · Nation: <b>{p.nation?.name ?? '—'}</b>{p.status?.isKing ? ' (Leader)' : ''}</div>
                       {p.stats?.balance !== undefined && <div>EarthMC balance: <b>{num(p.stats.balance)} G</b> <span className="text-xs text-muted">(real server Gold — read only)</span></div>}
                       {p.timestamps?.registered && <div className="text-xs text-muted">Registered {new Date(p.timestamps.registered).toLocaleDateString()}</div>}
-                      <button className="btn-ghost btn-sm mt-2" onClick={() => linkProfile(p)}>This is me — copy to my profile</button>
+                      <button className="btn-ghost btn-sm mt-2 max-w-full" onClick={() => linkProfile(p)}>This is me — use my skin</button>
                     </div>
                   </div>
                 );
@@ -97,7 +97,7 @@ export default function EarthMC() {
       </section>
       <section className="panel p-4">
         <h2 className="font-bold mb-3">Online now {online ? `(${num(online.count)})` : ''}</h2>
-        {online ? <div className="flex flex-wrap gap-2 max-h-80 overflow-y-auto">{online.players.slice(0, 200).map((p) => <span key={p.uuid} className="panel-2 px-2 py-1 flex items-center gap-1.5 text-xs"><PixelAvatar seed={p.name} size={16} />{p.name}</span>)}</div> : <p className="text-sm text-muted">{err === 'no-key' ? 'Not configured.' : err ? 'Unavailable.' : 'Loading…'}</p>}
+        {online ? <div className="flex flex-wrap gap-2 max-h-80 overflow-y-auto">{online.players.slice(0, 200).map((p) => <span key={p.uuid} className="panel-2 pl-1 pr-2 py-1 flex items-center gap-1.5 text-xs"><McHead id={p.uuid} name={p.name} size={18} lazy />{p.name}</span>)}</div> : <p className="text-sm text-muted">{err === 'no-key' ? 'Not configured.' : err ? 'Unavailable.' : 'Loading…'}</p>}
         <p className="text-xs text-muted mt-2">Players who opted out of the API are counted but not listed.</p>
       </section>
     </div>

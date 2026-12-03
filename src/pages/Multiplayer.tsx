@@ -4,7 +4,8 @@ import { Users, Lock, Globe, Copy, Bot, Play, LogOut, Send, Eye, Crown, UserX } 
 import { useStore } from '../hooks/useStore';
 import { Room, RoomState, RoomGame, ROOM_GAMES, newRoomState, lobbyChannel, LobbyEntry, RoomPlayer } from '../services/multiplayer';
 import { RACES, racerPay } from '../games/logic/instant';
-import { Pixel, PixelAvatar } from '../components/Pixel';
+import { Pixel } from '../components/Pixel';
+import { McHead } from '../components/McHead';
 import { setFlag } from '../services/actions';
 import { toast } from '../components/Toast';
 import { isOnline } from '../services/supabase';
@@ -17,12 +18,13 @@ const readMatches = (): MatchRecord[] => { try { return JSON.parse(localStorage.
 
 function useMe(): RoomPlayer {
   const name = useStore((s) => s.profile.username);
+  const mc = useStore((s) => s.profile.mcUuid || s.profile.mcName);
   const id = useMemo(() => {
     let v = sessionStorage.getItem('socotra-player-id');
     if (!v) { v = crypto.randomUUID(); sessionStorage.setItem('socotra-player-id', v); }
     return v;
   }, []);
-  return useMemo(() => ({ id, name, score: 0, credits: 1000 }), [id, name]);
+  return useMemo(() => ({ id, name, mc: mc || undefined, score: 0, credits: 1000 }), [id, name, mc]);
 }
 
 function RoomView({ room, onLeave }: { room: Room; onLeave: () => void }) {
@@ -65,7 +67,7 @@ function RoomView({ room, onLeave }: { room: Room; onLeave: () => void }) {
           <div className="grid sm:grid-cols-2 gap-2">
             {active.map((p) => (
               <div key={p.id} className={`panel-2 p-3 flex items-center gap-3 ${p.id === room.me.id ? 'border-void/50' : ''}`}>
-                <PixelAvatar seed={p.name} size={36} />
+                <McHead id={p.mc} name={p.name} size={36} />
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold truncate flex items-center gap-1">{p.id === s.hostId && <Crown className="w-3.5 h-3.5 text-void" />}{p.name}{p.bot && <span className="chip bg-white/10 ml-1"><Bot className="w-3 h-3" /> bot</span>}</div>
                   <div className="text-xs text-muted">{p.last ?? 'Ready'}{s.game === 'race-night' && p.pick !== undefined ? ` · pick: ${RACES.horse[p.pick].name}` : ''}</div>
