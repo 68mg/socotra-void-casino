@@ -19,7 +19,8 @@ import type {
 } from '../types';
 import type { CosmeticSlot } from './progression';
 
-export const STARTING_BALANCE = 10_000;
+/** Everyone starts with 0 Gold. Gold only comes from EarthMC Gold deposited at the Socotra Bank. */
+export const STARTING_BALANCE = 0;
 export const STORAGE_KEY = 'socotra-void-casino:v1';
 
 export interface Settings {
@@ -116,7 +117,7 @@ export function defaultState(now = Date.now()): AppState {
       hideActivity: false,
     },
     balance: STARTING_BALANCE,
-    transactions: [{ id: uid(), ts: now, type: 'bonus', amount: STARTING_BALANCE, balanceAfter: STARTING_BALANCE, note: 'Welcome Gold' }],
+    transactions: [],
     rounds: [],
     openRounds: {},
     stats: {},
@@ -136,7 +137,7 @@ export function defaultState(now = Date.now()): AppState {
         id: uid(),
         ts: now,
         title: 'Welcome to Socotra Void Casino!',
-        body: 'You have 10,000 free Gold to play with. It has no cash value and cannot be transferred or redeemed.',
+        body: 'Every game is free to play in Practice mode. To play for real, deposit EarthMC Gold at the Socotra Bank on the Wallet page.',
         read: false,
         kind: 'system',
       },
@@ -145,7 +146,7 @@ export function defaultState(now = Date.now()): AppState {
     blocked: [],
     joinedTournaments: [],
     admin: {
-      role: 'Owner',
+      role: 'Player',
       maintenance: false,
       disabledGames: [],
       maxBetOverride: {},
@@ -154,7 +155,7 @@ export function defaultState(now = Date.now()): AppState {
           id: uid(),
           ts: now,
           title: 'The void is open!',
-          body: 'All 40 games are live. Gold here is free, virtual and separate from your EarthMC balance.',
+          body: 'All 40 games are live. Deposit EarthMC Gold at the Socotra Bank to play for real, and withdraw it back to your EarthMC account any time.',
           pinned: true,
         },
       ],

@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Heart, Volume2, VolumeX, FlaskConical, History, ShieldCheck } from 'lucide-react';
 import type { GameMeta } from '../types';
 import { useStore } from '../hooks/useStore';
+import { useOnlineSession } from '../services/session';
+import { isOnline } from '../services/supabase';
 import { toggleFavorite, patch } from '../services/actions';
 import { Modal } from './Modal';
 import { coverUrl } from './GameCard';
+import { playsInSteps } from '../games/catalog';
 import { ago, gold } from '../utils/format';
 import { simulateRtp } from '../games/logic/instant';
 import { secureRng } from '../games/logic/rng';
@@ -63,7 +66,7 @@ export function RulesModal({ game, open, onClose }: { game: GameMeta; open: bool
         )}
         <section className="text-muted text-xs space-y-1">
           <p>Outcomes use the Web Crypto secure random number generator. Odds are identical for every player — rank, cosmetics and history never change them, and staff cannot alter individual outcomes.</p>
-          <p>Gold is free virtual currency with no cash value. It cannot be bought, sold, transferred or redeemed, and is separate from EarthMC server Gold.</p>
+          <p>Gold comes only from EarthMC Gold deposited at the Socotra Bank and can be withdrawn back in-game. It is never bought or sold for real money. Every game has a house edge, so expect to lose over time and only play with Gold you can afford to lose.</p>
         </section>
       </div>
     </Modal>
@@ -71,6 +74,11 @@ export function RulesModal({ game, open, onClose }: { game: GameMeta; open: bool
 }
 
 export function GameShell({ game, practice, setPractice, children, side }: { game: GameMeta; practice: boolean; setPractice: (b: boolean) => void; children: ReactNode; side?: ReactNode }) {
+  const localBalance = useStore((st) => st.balance);
+  const session = useOnlineSession();
+  const onlineUser = isOnline() && session.user !== null;
+  const stateful = playsInSteps(game);
+  const balance = onlineUser && !stateful ? session.balance ?? 0 : localBalance;
   const [rules, setRules] = useState(false);
   const fav = useStore((s) => s.favorites.includes(game.id));
   const sound = useStore((s) => s.settings.sound);
@@ -96,6 +104,17 @@ export function GameShell({ game, practice, setPractice, children, side }: { gam
         </div>
       </div>
 
+      {!practice && balance < game.minBet && (
+        <div className="panel p-4 flex flex-wrap items-center gap-3 border-void/30">
+          <p className="text-sm flex-1 min-w-[220px]">
+            {stateful && onlineUser
+              ? 'Real-Gold play for this game is coming soon. It is free to play in Practice mode.'
+              : `You have ${gold(balance)}. Deposit EarthMC Gold at the Socotra Bank to play for real, or play free in Practice mode.`}
+          </p>
+          <button className="btn-void btn-sm" onClick={() => setPractice(true)}>Play in Practice mode</button>
+          {!(stateful && onlineUser) && <Link to="/wallet" className="btn-ghost btn-sm">Deposit Gold</Link>}
+        </div>
+      )}
       {disabled ? (
         <div className="panel p-10 text-center text-muted">This game has been temporarily disabled by staff. Please try another game.</div>
       ) : (

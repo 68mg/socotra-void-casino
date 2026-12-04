@@ -11,7 +11,7 @@
  * - Shared-key friendly: responses are cached in the browser (memory + localStorage) and each visitor is
  *   throttled, so many visitors stay well under the 180 requests/minute limit.
  * - Gold shown here is the player's real EarthMC balance as reported by the API; it is never
- *   moved, wagered or mixed with the casino's virtual Gold.
+ *   moved by this read-only page; deposits and withdrawals go through the Socotra Bank Edge Function.
  */
 import { supabase } from './supabase';
 

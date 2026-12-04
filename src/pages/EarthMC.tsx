@@ -40,7 +40,7 @@ export default function EarthMC() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
-        <div><h1 className="text-2xl font-extrabold">EarthMC Statistics</h1><p className="text-sm text-muted">Live, read-only public data from the official EarthMC API v4. Socotra Void Casino never moves or wagers real EarthMC Gold.</p></div>
+        <div><h1 className="text-2xl font-extrabold">EarthMC Statistics</h1><p className="text-sm text-muted">Live, read-only public data from the official EarthMC API v4. This page is read-only; Gold only moves through the Socotra Bank on the Wallet page.</p></div>
         <button className="btn-ghost btn-sm ml-auto" onClick={load}><RefreshCw className="w-4 h-4" /> Refresh</button>
       </div>
       {err === 'no-key' && <div className="panel p-4 flex gap-2 text-sm"><AlertTriangle className="w-4 h-4 text-amber-300" /> Live EarthMC data is not configured for this deployment yet.</div>}

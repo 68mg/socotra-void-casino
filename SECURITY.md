@@ -18,8 +18,15 @@ We aim to respond within 7 days.
   change an individual outcome. Odds and RTP are published per game and covered by tests.
 - **Abuse controls.** Per-user rate limits (client and Edge Functions), input validation on every game parameter,
   chat moderation, player blocking/reporting, account restrictions, append-only audit log.
-- **Without the backend** data is stored in the browser; it is a practice environment and is not tamper-proof by design
-  (players can only “cheat” themselves out of free, valueless Gold).
+- **Without the backend** data is stored in the browser and every game is Practice-only (balances start at 0 and there
+  is no way to add Gold), so editing browser storage gains nothing.
+- **Socotra Bank.** Deposited Gold exists only in the server wallet. Deposits are credited only when the depositor's
+  own EarthMC balance dropped by the amount AND the bank's balance changed by exactly the total of the deposits being
+  confirmed (optimistic-locked, re-checked in SQL). Amounts carry a random tag so unrelated payments can't match.
+  Large or ambiguous deposits go to staff review. Minecraft accounts are verified with a random payment before use.
+  Withdrawals debit the wallet atomically before staff pay out in-game, can't be cancelled once a payout has started,
+  and every staff approval, rejection and payout is audit-logged. Staff roles are read from the server, never the
+  browser. See [docs/BANK.md](docs/BANK.md).
 
 ## Supported versions
 The latest `main` branch.

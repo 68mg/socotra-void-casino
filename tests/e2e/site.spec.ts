@@ -35,23 +35,41 @@ test('all 40 games load', async ({ page }) => {
   }
 });
 
-test('playing a round changes the balance and records history', async ({ page }) => {
+test('new players start with 0 Gold and games open in free Practice mode', async ({ page }) => {
   await enter(page, '/game/coin-flip');
   const balance = page.locator('header a[href="#/wallet"]');
-  await expect(balance).toContainText('10,000');
+  await expect(balance).toContainText(/(^|\D)0 G/);
+  const practice = page.getByRole('button', { name: 'Practice', exact: true });
+  await expect(practice).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'FLIP' }).click();
   await expect(page.locator('main [role=status]')).toContainText(/Landed/, { timeout: 5000 });
-  await expect(balance).not.toContainText('10,000 G');
+  await expect(balance).toContainText(/(^|\D)0 G/);
+  // Turning Practice off without Gold explains how to get some.
+  await practice.click();
+  await expect(page.getByText(/Deposit EarthMC Gold at the Socotra Bank/)).toBeVisible();
+});
+
+test('a funded round changes the balance and records history', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'socotra-void-casino:v1';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ version: 1, ageConfirmed: true, balance: 1000 }));
+  });
+  await page.goto('/#/game/coin-flip');
+  const balance = page.locator('header a[href="#/wallet"]');
+  await expect(balance).toContainText('1,000');
+  await expect(page.getByRole('button', { name: 'Practice', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'FLIP' }).click();
+  await expect(page.locator('main [role=status]')).toContainText(/Landed/, { timeout: 5000 });
+  await expect(balance).not.toContainText('1,000 G');
   await page.goto('/#/history');
   await expect(page.locator('main table').last()).toContainText('Coin Flip');
 });
 
-test('practice mode does not touch the balance', async ({ page }) => {
-  await enter(page, '/game/coin-flip');
-  await page.getByRole('button', { name: 'Practice' }).click();
-  await page.getByRole('button', { name: 'FLIP' }).click();
-  await page.waitForTimeout(1500);
-  await expect(page.locator('header a[href="#/wallet"]')).toContainText('10,000');
+test('the wallet shows the Socotra Bank (opening soon without a server)', async ({ page }) => {
+  await enter(page, '/wallet');
+  await expect(page.getByRole('heading', { name: /Socotra Bank/ })).toBeVisible();
+  await expect(page.locator('main')).toContainText('Opening soon');
+  await expect(page.locator('main')).not.toContainText('Reset balance');
 });
 
 test('invalid bet input is clamped to a whole number', async ({ page }) => {

@@ -6,25 +6,29 @@ import { adminAdjust } from '../services/wallet';
 import { GAMES, GAME_BY_ID } from '../games/catalog';
 import { COSMETICS, SEASONS } from '../services/progression';
 import { isOnline } from '../services/supabase';
+import { useOnlineSession } from '../services/session';
 import { uid } from '../services/store';
 import { toast } from '../components/Toast';
+import { StaffBank } from '../components/Bank';
 import { dateTime, gold, num } from '../utils/format';
 import type { StaffRole, Tournament } from '../types';
 
-type Tab = 'overview' | 'players' | 'games' | 'tournaments' | 'announcements' | 'shop' | 'support' | 'reports' | 'audit' | 'system';
+type Tab = 'overview' | 'bank' | 'players' | 'games' | 'tournaments' | 'announcements' | 'shop' | 'support' | 'reports' | 'audit' | 'system';
 const ACCESS: Record<StaffRole, Tab[]> = {
-  Owner: ['overview', 'players', 'games', 'tournaments', 'announcements', 'shop', 'support', 'reports', 'audit', 'system'],
-  Administrator: ['overview', 'players', 'games', 'tournaments', 'announcements', 'shop', 'support', 'reports', 'audit', 'system'],
+  Owner: ['overview', 'bank', 'players', 'games', 'tournaments', 'announcements', 'shop', 'support', 'reports', 'audit', 'system'],
+  Administrator: ['overview', 'bank', 'players', 'games', 'tournaments', 'announcements', 'shop', 'support', 'reports', 'audit', 'system'],
   Developer: ['overview', 'games', 'audit', 'system'],
   Moderator: ['overview', 'players', 'announcements', 'reports', 'tournaments'],
   'Support Staff': ['overview', 'support', 'reports'],
   Player: [],
 };
-const LABEL: Record<Tab, string> = { overview: 'Overview', players: 'Players & wallets', games: 'Games', tournaments: 'Tournaments', announcements: 'Announcements', shop: 'Cosmetic shop', support: 'Support tickets', reports: 'Player reports', audit: 'Staff action history', system: 'System' };
+const LABEL: Record<Tab, string> = { overview: 'Overview', bank: 'Socotra Bank', players: 'Players & wallets', games: 'Games', tournaments: 'Tournaments', announcements: 'Announcements', shop: 'Cosmetic shop', support: 'Support tickets', reports: 'Player reports', audit: 'Staff action history', system: 'System' };
 
 export default function Admin() {
   const s = useStore((st) => st);
-  const role = s.admin.role;
+  const session = useOnlineSession();
+  // Online, the role comes from the server (staff_roles); the database enforces it on every action too.
+  const role: StaffRole = isOnline() ? session.role ?? 'Player' : s.admin.role;
   const tabs = ACCESS[role];
   const [tab, setTab] = useState<Tab>('overview');
   const active = tabs.includes(tab) ? tab : tabs[0];
@@ -57,6 +61,8 @@ export default function Admin() {
       {!tabs.length ? <div className="panel p-8 text-center text-muted">You don’t have staff access.</div> : (
         <>
           <div className="flex flex-wrap gap-1">{tabs.map((t) => <button key={t} className={`tab ${active === t ? 'tab-active' : ''}`} onClick={() => setTab(t)}>{LABEL[t]}</button>)}</div>
+
+          {active === 'bank' && <StaffBank />}
 
           {active === 'overview' && (
             <div className="space-y-4">

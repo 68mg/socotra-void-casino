@@ -8,9 +8,12 @@ import { toast } from '../components/Toast';
 import { ago } from '../utils/format';
 
 const FAQ = [
-  ['Is this real gambling?', 'No. Socotra Void Casino uses free virtual Gold only. You can’t buy Gold, and it can’t be cashed out, transferred or exchanged for EarthMC Gold or anything of value.'],
+  ['Is this gambling?', 'When you play with deposited Gold, yes: you stake EarthMC in-game Gold and every game has a house edge, so over time you will lose more than you win. It never involves real money — Gold can’t be bought or sold for cash here, and trading EarthMC Gold for real money breaks EarthMC’s rules. Practice mode is always free. 18+ only.'],
+  ['How do I deposit Gold?', 'Open the Wallet page, log in, link your Minecraft account and verify it with a tiny payment. Then choose an amount: we show you a /pay command with a unique amount (a few Gold above what you asked for) to type in EarthMC chat. Your Gold appears within about a minute, and all of it is added to your balance.'],
+  ['How do I withdraw?', 'Request a withdrawal on the Wallet page. The Gold leaves your balance straight away and a staff member sends it to your Minecraft account with /pay, usually within 24 hours. You can cancel until staff start the payout.'],
+  ['My deposit hasn’t arrived', 'Make sure you paid the exact amount shown, in one payment, from the linked account, before the timer ran out. If it still doesn’t appear, it goes to staff review automatically, or open a support ticket below with the time you paid.'],
   ['Is this an official EarthMC site?', 'No. It’s an unofficial community project. It only reads public data from the official EarthMC API and never asks for your Minecraft or Microsoft password.'],
-  ['How do I get more Gold?', 'Open the Wallet page and press “Reset balance”. You can also use Practice mode in any game to play with nothing at stake.'],
+  ['Do I get free Gold?', 'No. Everyone starts with 0 Gold; Gold only comes from your deposits. Practice mode lets you play every game with nothing at stake.'],
   ['Are the games fair?', 'Every game publishes its rules, probabilities and return-to-player. Outcomes come from the browser’s cryptographically secure random generator (or the server when the online backend is used). Ranks, cosmetics and staff can’t change odds.'],
   ['What happens if I leave mid-round?', 'Instant games always settle their result. Cash-out games (Mines, Tower, Block Drop, Higher or Lower, Elytra Crash) cash out automatically if you have progress; card hands in progress are forfeited.'],
   ['How do ranks work?', 'You earn 10 XP per round no matter the bet, plus bonus XP for new games and achievements. Ranks run from Coal to Ender Legend.'],

@@ -5,8 +5,9 @@
 **An unofficial, free-to-play, void-themed Minecraft-inspired social casino for the EarthMC community.**
 
 > ⚠️ Socotra Void Casino is a fan project. It is **not** affiliated with EarthMC, Mojang Studios or Microsoft.
-> “Gold” on this site is **free virtual currency**. It cannot be bought, sold, transferred, cashed out,
-> or exchanged for EarthMC server Gold, money or anything of value. 18+.
+> Everyone starts with **0 Gold**. Gold only comes from EarthMC in-game Gold deposited at the **Socotra Bank**, and can
+> be withdrawn back in-game. It is **never** bought or sold for real money. Every game has a house edge. 18+.
+> Practice mode is always free.
 
 ## Features
 
@@ -16,7 +17,10 @@
   generated cover art for every game, a starfield UI and a link-preview card for Discord
 - **Fair by design**: Web Crypto secure RNG, no rigged outcomes, no engineered near-misses, identical odds for everyone,
   an in-browser “Run simulation” button to verify each instant game’s RTP
-- **Gold wallet**: integer-only, atomic and idempotent; transaction ledger, game history, statistics, reset
+- **Socotra Bank** (needs the Supabase backend): deposit EarthMC Gold with an in-game `/pay`, confirmed automatically
+  through the official read-only EarthMC API; withdrawals held instantly and paid in-game by staff from a payout queue.
+  See [docs/BANK.md](docs/BANK.md)
+- **Gold wallet**: starts at 0, integer-only, atomic and idempotent; transaction ledger, game history, statistics
 - **Responsible play**: daily loss limits, max bet, session time limits, reality checks, cool-off breaks, 18+ gate
 - **Progression**: 10 ranks (Coal → Ender Legend) earned by participation, never by wagering; 21 achievements
 - **Cosmetic shop** paid with achievement points (cosmetics never affect odds); seasonal events
@@ -26,7 +30,8 @@
 - **Administration** (with the optional backend) with role-based access (Owner, Administrator, Developer, Moderator,
   Support Staff): game availability, bet limits, wallet adjustments with mandatory reasons, tournaments, announcements,
   shop, support tickets, player reports, append-only audit log, maintenance mode, error monitoring
-- **Runs on GitHub Pages** with no backend; optional Supabase backend for accounts and server-authoritative play
+- **Runs on GitHub Pages**: without a backend every game is free in Practice mode; the Supabase backend adds accounts,
+  server-authoritative play and the Socotra Bank
 
 ## Quick start
 

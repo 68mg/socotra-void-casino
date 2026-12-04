@@ -1,11 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createStore, memoryStorage, Store, STARTING_BALANCE } from '../../src/services/store';
-import { placeBet, settleRound, resetBalance, adminAdjust, dailyNetLoss, forfeitOpenRounds } from '../../src/services/wallet';
+import { placeBet, settleRound, adminAdjust, dailyNetLoss, forfeitOpenRounds } from '../../src/services/wallet';
+
+/** Tests fund the wallet explicitly (real players start at 0 and must deposit). */
+const FUNDS = 10_000;
 
 let st: Store;
 beforeEach(() => {
   st = createStore(memoryStorage());
-  st.set((s) => ({ ...s, ageConfirmed: true }));
+  st.set((s) => ({ ...s, ageConfirmed: true, balance: FUNDS, transactions: [{ id: 'fund', ts: Date.now(), type: 'admin', amount: FUNDS, balanceAfter: FUNDS, note: 'Test funds' }] }));
 });
 const bet = (game: string, amount: number) => {
   st.lastBetAt = {}; // bypass per-game interval for test speed
@@ -16,17 +19,17 @@ describe('wallet accuracy', () => {
   it('debits stake and credits payout exactly once', () => {
     const r = bet('coin-flip', 100);
     expect(r.ok).toBe(true);
-    expect(st.get().balance).toBe(STARTING_BALANCE - 100);
+    expect(st.get().balance).toBe(FUNDS - 100);
     const id = (r as { value: string }).value;
     expect(settleRound(id, 196, 'win', undefined, st).ok).toBe(true);
-    expect(st.get().balance).toBe(STARTING_BALANCE + 96);
+    expect(st.get().balance).toBe(FUNDS + 96);
     // Duplicate settlement is rejected and changes nothing.
     expect(settleRound(id, 196, 'win', undefined, st).ok).toBe(false);
-    expect(st.get().balance).toBe(STARTING_BALANCE + 96);
+    expect(st.get().balance).toBe(FUNDS + 96);
   });
   it('never allows negative balances', () => {
-    expect(bet('coin-flip', STARTING_BALANCE + 1).ok).toBe(false);
-    expect(st.get().balance).toBe(STARTING_BALANCE);
+    expect(bet('coin-flip', FUNDS + 1).ok).toBe(false);
+    expect(st.get().balance).toBe(FUNDS);
   });
   it('rejects fractional, zero and negative bets', () => {
     for (const a of [0, -5, 1.5, NaN]) expect(bet('coin-flip', a).ok).toBe(false);
@@ -108,13 +111,23 @@ describe('permissions & admin', () => {
     st.set((s) => ({ ...s, admin: { ...s.admin, restricted: [s.profile.username] } }));
     expect(bet('coin-flip', 5).ok).toBe(false);
   });
-  it('reset requires no open rounds; abandoned rounds are forfeited once', () => {
+  it('abandoned rounds are forfeited once', () => {
     bet('gold-mines', 100);
-    expect(resetBalance(st).ok).toBe(false);
+    forfeitOpenRounds(undefined, st);
     forfeitOpenRounds(undefined, st);
     expect(Object.keys(st.get().openRounds)).toHaveLength(0);
-    expect(resetBalance(st).ok).toBe(true);
-    expect(st.get().balance).toBe(STARTING_BALANCE);
+    expect(st.get().balance).toBe(FUNDS - 100);
+  });
+  it('new players start with 0 Gold and no free bonus', () => {
+    const fresh = createStore(memoryStorage());
+    fresh.set((s) => ({ ...s, ageConfirmed: true }));
+    expect(STARTING_BALANCE).toBe(0);
+    expect(fresh.get().balance).toBe(0);
+    expect(fresh.get().transactions).toHaveLength(0);
+    fresh.lastBetAt = {};
+    const r = placeBet('coin-flip', 1, fresh);
+    expect(r.ok).toBe(false);
+    expect((r as { error: string }).error).toMatch(/Deposit EarthMC Gold/);
   });
   it('XP is per round, independent of stake', () => {
     const a = (bet('coin-flip', 1) as { value: string }).value;

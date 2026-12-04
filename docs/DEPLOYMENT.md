@@ -70,12 +70,15 @@ select id, 'Owner' from auth.users where email = 'you@example.com';
 ## 7. Deploy the Edge Functions
 ```bash
 npm run sync:functions                   # copies shared game logic into supabase/functions/_shared/logic
-supabase secrets set EARTHMC_API_KEY=<key> ALLOWED_ORIGIN=https://<you>.github.io
-supabase functions deploy play-round room-action earthmc-proxy
+supabase secrets set EARTHMC_API_KEY=<key> BANK_MC_NAME=<your Minecraft name> ALLOWED_ORIGIN=https://<you>.github.io
+supabase functions deploy play-round room-action earthmc-proxy bank
 ```
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by Supabase.
 Alternatively run the **“Deploy Supabase backend (optional)”** workflow after adding the `SUPABASE_PROJECT_REF`
 variable and the `SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` secrets.
+
+`BANK_MC_NAME` is the Minecraft account that receives deposits and sends withdrawals. It must be your **main**
+account (EarthMC forbids alt accounts). Read [BANK.md](BANK.md) before opening the bank.
 
 ## 8. Configure GitHub Actions
 1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.

@@ -16,7 +16,7 @@ import { onlineSession } from '../services/session';
 import { play } from '../services/sound';
 import { store } from '../services/store';
 import { toast } from '../components/Toast';
-import { GAME_BY_ID } from '../games/catalog';
+import { GAME_BY_ID, playsInSteps } from '../games/catalog';
 
 export interface InstantOutcome extends Resolved {
   stake: number;
@@ -24,13 +24,21 @@ export interface InstantOutcome extends Resolved {
   finalize: () => void;
 }
 
+/** Gold the player can actually stake in this game (server wallet for online instant games). */
+export function playableBalance(gameId: string): number {
+  const online = isOnline() && onlineSession.get().user !== null;
+  if (online && !playsInSteps(GAME_BY_ID[gameId])) return onlineSession.get().balance ?? 0;
+  return store.get().balance;
+}
+
 export function useGame(gameId: string) {
-  const [practice, setPractice] = useState(false);
+  const meta = GAME_BY_ID[gameId];
+  // Players without enough Gold start in Practice mode so every game is playable for free.
+  const [practice, setPractice] = useState(() => playableBalance(gameId) < meta.minBet);
   const [busy, setBusy] = useState(false);
   const pending = useRef(new Map<string, () => void>());
   const openRound = useRef<string | null>(null);
   const abandonRef = useRef<(() => number | null) | null>(null);
-  const meta = GAME_BY_ID[gameId];
   const online = isOnline() && onlineSession.get().user !== null;
 
   // Finalize pending results and resolve open rounds when leaving the game.

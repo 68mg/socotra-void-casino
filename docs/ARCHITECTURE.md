@@ -31,6 +31,12 @@ Browser (GitHub Pages, static)                         Optional Supabase backend
 synchronous update, so two quick clicks can never spend the same Gold. Bets pass `canBet()` (age gate, maintenance,
 disabled games, min/max, cool-off, session limit, daily loss limit, balance) and a rate limiter.
 
+## Socotra Bank
+Everyone starts at 0 Gold. Real Gold exists only in the server wallet (`player_wallets`), never in the browser.
+Deposits/withdrawals go through the `bank` Edge Function and `SECURITY DEFINER` functions in
+`supabase/migrations/20261204000000_socotra_bank.sql`; the matching rules are in `src/games/logic/bank.ts`.
+Full design and operating guide: [BANK.md](BANK.md).
+
 ## Fairness rules enforced in code
 - No `Math.random` for outcomes (only for cosmetic jitter).
 - Slot rows above/below the payline are independent draws from the same distribution.

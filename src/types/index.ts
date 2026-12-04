@@ -20,7 +20,7 @@ export interface GameMeta {
   odds: () => string[];
 }
 
-export type TxType = 'bet' | 'win' | 'refund' | 'reset' | 'admin' | 'bonus' | 'forfeit';
+export type TxType = 'bet' | 'win' | 'refund' | 'reset' | 'admin' | 'bonus' | 'forfeit' | 'deposit' | 'withdrawal';
 
 export interface Transaction {
   id: string;

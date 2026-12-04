@@ -6,7 +6,7 @@
  */
 import { GAME_BY_ID } from '../games/catalog';
 import { ACHIEVEMENTS, rankFor } from './progression';
-import { AppState, STARTING_BALANCE, Store, store as defaultStore, today, uid } from './store';
+import { AppState, Store, store as defaultStore, today, uid } from './store';
 import type { GameStats, Transaction } from '../types';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -62,7 +62,7 @@ export function canBet(s: AppState, gameId: string, amount: number, st: Store = 
     return `Session time limit (${s.limits.sessionMinutes} min) reached. Take a break and reload later.`;
   if (s.limits.dailyLossLimit !== null && dailyNetLoss(s) + amount > s.limits.dailyLossLimit)
     return `This bet would exceed your daily loss limit of ${s.limits.dailyLossLimit.toLocaleString()} G.`;
-  if (amount > s.balance) return 'Not enough Gold. Reset your balance from the Wallet page.';
+  if (amount > s.balance) return 'Not enough Gold. Deposit EarthMC Gold on the Wallet page, or switch to Practice mode.';
   return null;
 }
 
@@ -196,17 +196,6 @@ export function forfeitOpenRounds(gameId?: string, st: Store = defaultStore) {
   for (const r of Object.values(st.get().openRounds)) {
     if (!gameId || r.gameId === gameId) settleRound(r.id, 0, 'Round abandoned (forfeited)', undefined, st, { forfeit: true });
   }
-}
-
-export function resetBalance(st: Store = defaultStore): Result<number> {
-  const s = st.get();
-  if (Object.keys(s.openRounds).length) return err('Finish your open rounds first.');
-  st.set((prev) => ({
-    ...prev,
-    balance: STARTING_BALANCE,
-    transactions: pushTx(prev, { type: 'reset', amount: STARTING_BALANCE - prev.balance, note: 'Balance reset' }, STARTING_BALANCE),
-  }));
-  return { ok: true, value: STARTING_BALANCE };
 }
 
 /** Staff-only balance adjustment. A reason is mandatory and every adjustment is audit-logged. */

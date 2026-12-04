@@ -31,8 +31,8 @@ p{font-size:26px;color:#e9e3f7;margin:22px 0 0;line-height:1.4}
 <div class="c"><div style="display:flex;align-items:center;gap:18px"><img src="${logo}" width="92"><span class="tag">Stare into the void</span></div>
 <h1>SOCOTRA<br>VOID CASINO</h1>
 <p>40 free Minecraft-inspired casino games for the EarthMC community.</p>
-<div class="chips"><span class="chip">Published odds</span><span class="chip">Multiplayer</span><span class="chip">Virtual Gold</span></div></div>
-<div class="foot">Unofficial fan project · Not affiliated with EarthMC, Mojang or Microsoft · No real money</div>
+<div class="chips"><span class="chip">Published odds</span><span class="chip">Multiplayer</span><span class="chip">EarthMC Gold bank</span></div></div>
+<div class="foot">Unofficial fan project · Not affiliated with EarthMC, Mojang or Microsoft · Never real money · 18+</div>
 </body></html>`;
 
 const icon = `<!doctype html><html><body style="margin:0;width:180px;height:180px;background:radial-gradient(circle at 50% 45%,#3b1a78,#0D0A18 70%);display:flex;align-items:center;justify-content:center"><img src="${logo}" width="164"></body></html>`;

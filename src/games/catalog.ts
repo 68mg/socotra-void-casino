@@ -675,6 +675,9 @@ export const GAMES: GameMeta[] = defs.map((d, i) => ({
 
 export const GAME_BY_ID: Record<string, GameMeta> = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
+/** Games played in several steps (start → actions → finish). Elytra Crash resolves like an instant game but plays live. */
+export const playsInSteps = (g: GameMeta | undefined) => !!g && (g.mode !== 'instant' || g.id === 'elytra-crash');
+
 export const CATEGORIES: { id: GameCategory | 'all' | 'original' | 'multiplayer'; label: string }[] = [
   { id: 'all', label: 'All Games' },
   { id: 'original', label: 'Originals' },

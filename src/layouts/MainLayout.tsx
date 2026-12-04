@@ -39,8 +39,9 @@ export const NAV = [
 ];
 
 function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  // Staff tools only exist with the online backend.
-  const links = isOnline() ? NAV : NAV.filter((n) => n.to !== '/admin');
+  // Staff tools only exist with the online backend, and only for signed-in staff.
+  const staff = useOnlineSession().role !== null;
+  const links = isOnline() && staff ? NAV : NAV.filter((n) => n.to !== '/admin');
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5 p-2">
       {links.map(({ to, label, icon: Icon }) => (
@@ -61,7 +62,7 @@ function AgeGate() {
       <div className="space-y-3 text-sm">
         <div className="flex justify-center glow"><Logo size={72} /></div>
         <p>Socotra Void Casino is an <b>unofficial community project</b> for EarthMC players. It is not affiliated with, endorsed by or operated by EarthMC, Mojang or Microsoft.</p>
-        <p>All Gold here is <b>free virtual currency</b>. It has no monetary value and cannot be bought, sold, transferred, cashed out or exchanged for EarthMC server Gold.</p>
+        <p>Gold here comes only from <b>EarthMC Gold you deposit</b> at the Socotra Bank, and you can withdraw it back in-game. It is never bought or sold for real money. Every game has a house edge: only play with Gold you can afford to lose. Practice mode is always free.</p>
         <p>Because it contains casino-style games, this site is for players aged <b>18 or over</b>.</p>
         <div className="flex flex-col sm:flex-row gap-2 pt-2">
           <button className="btn-void flex-1" onClick={() => patch((s) => ({ ...s, ageConfirmed: true }))}>I am 18 or older — enter</button>
@@ -135,7 +136,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           <button className="md:hidden btn-ghost btn-sm" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu className="w-5 h-5" /></button>
           <Link to="/" className="md:hidden" aria-label="Socotra Void Casino home"><Logo size={26} /></Link>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <Link to="/wallet" className="panel-2 px-3 py-1.5 flex items-center gap-2 hover:border-void/40" title="Virtual Gold (no cash value)">
+            <Link to="/wallet" className="panel-2 px-3 py-1.5 flex items-center gap-2 hover:border-void/40" title="Your Gold balance">
               <GoldAmount value={online.user && online.balance !== null ? online.balance : balance} className="text-sm" />
               {online.user && <span className="hidden sm:inline text-[10px] text-emerald/80 font-semibold uppercase">Online</span>}
             </Link>
@@ -163,7 +164,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         </main>
         <footer className="border-t border-white/5 px-5 py-6 text-xs text-muted">
           <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row gap-3 md:items-center justify-between">
-            <p>Socotra Void Casino is an unofficial fan project for the EarthMC community. Not affiliated with EarthMC, Mojang or Microsoft. Gold is free virtual currency with no real-world value. 18+.</p>
+            <p>Socotra Void Casino is an unofficial fan project for the EarthMC community. Not affiliated with EarthMC, Mojang or Microsoft. Gold is EarthMC in-game currency — never bought or sold for real money. 18+.</p>
             <nav className="flex flex-wrap gap-3" aria-label="Legal">
               <Link to="/responsible-play" className="hover:text-white">Responsible Play</Link>
               <Link to="/terms" className="hover:text-white">Terms</Link>

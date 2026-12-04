@@ -10,8 +10,8 @@ import { Pixel } from '../components/Pixel';
 function OfflineNote() {
   return (
     <div className="panel-2 p-4 text-sm space-y-2">
-      <p><b>No account needed.</b> Pick a username and start playing — your Gold and progress are saved in this browser.</p>
-      <p className="text-muted">Community accounts that follow you across devices are coming soon.</p>
+      <p><b>No account needed to practise.</b> Every game is free in Practice mode, and your progress is saved in this browser.</p>
+      <p className="text-muted">Accounts for depositing and withdrawing EarthMC Gold open with the Socotra Bank.</p>
       <Link to="/profile" className="btn-void btn-sm">Choose a username</Link>
     </div>
   );

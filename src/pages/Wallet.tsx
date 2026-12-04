@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RotateCcw, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 import { GoldAmount } from '../components/Pixel';
-import { resetBalance, dailyNetLoss } from '../services/wallet';
-import { STARTING_BALANCE } from '../services/store';
-import { toast } from '../components/Toast';
+import { dailyNetLoss } from '../services/wallet';
+import { BankPanel } from '../components/Bank';
+import { useOnlineSession } from '../services/session';
 import { GAME_BY_ID } from '../games/catalog';
 import { dateTime, gold, num } from '../utils/format';
 import type { TxType } from '../types';
@@ -16,7 +16,7 @@ export function TransactionTable({ limit }: { limit?: number }) {
   const list = useMemo(() => txs.filter((t) => type === 'all' || t.type === type).slice(0, limit ?? 200), [txs, type, limit]);
   return (
     <div>
-      <div className="flex flex-wrap gap-1 mb-3">{(['all', 'bet', 'win', 'reset', 'admin', 'bonus', 'forfeit'] as const).map((t) => <button key={t} className={`tab ${type === t ? 'tab-active' : ''}`} onClick={() => setType(t)}>{t}</button>)}</div>
+      <div className="flex flex-wrap gap-1 mb-3">{(['all', 'bet', 'win', 'deposit', 'withdrawal', 'refund', 'admin', 'forfeit'] as const).map((t) => <button key={t} className={`tab ${type === t ? 'tab-active' : ''}`} onClick={() => setType(t)}>{t}</button>)}</div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-muted"><tr><th className="py-2 pr-3 font-medium">Time</th><th className="pr-3 font-medium">Type</th><th className="pr-3 font-medium">Game / note</th><th className="pr-3 font-medium text-right">Amount</th><th className="font-medium text-right">Balance</th></tr></thead>
@@ -39,7 +39,9 @@ export function TransactionTable({ limit }: { limit?: number }) {
 }
 
 export default function Wallet() {
-  const balance = useStore((s) => s.balance);
+  const localBalance = useStore((s) => s.balance);
+  const session = useOnlineSession();
+  const balance = session.user && session.balance !== null ? session.balance : localBalance;
   const stats = useStore((s) => s.stats);
   const limits = useStore((s) => s.limits);
   const daily = useStore((s) => s.daily);
@@ -52,10 +54,9 @@ export default function Wallet() {
         <div className="panel p-6 relative overflow-hidden">
           <div className="label">Gold balance</div>
           <div className="text-4xl font-extrabold mt-2"><GoldAmount value={balance} size={32} className="void-text" /></div>
-          <p className="text-sm text-muted mt-3">Free, non-transferable, non-redeemable virtual Gold. It is not EarthMC server Gold and can never be exchanged for it, for money or for anything of value.</p>
+          <p className="text-sm text-muted mt-3">Gold comes only from EarthMC Gold you deposit at the Socotra Bank below (1 EarthMC Gold = 1 Gold), and you can withdraw it back to your EarthMC account. It is never bought or sold for real money.</p>
           <div className="flex flex-wrap gap-2 mt-4">
-            <button className="btn-void" onClick={() => { const r = resetBalance(); r.ok ? toast(`Balance reset to ${gold(STARTING_BALANCE)}`, 'success') : toast(r.error, 'error'); }}><RotateCcw className="w-4 h-4" /> Reset balance</button>
-            <Link to="/games" className="btn-ghost">Free practice mode: open any game and press “Practice”</Link>
+            <Link to="/games" className="btn-ghost">Play free: every game has a Practice mode</Link>
           </div>
         </div>
         <div className="panel p-6 space-y-3">
@@ -71,6 +72,7 @@ export default function Wallet() {
           <Link to="/settings#limits" className="btn-ghost btn-sm w-full">Set spending & time limits</Link>
         </div>
       </div>
+      <BankPanel />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="panel p-4"><div className="label">Rounds played</div><div className="text-xl font-bold">{num(totals.plays)}</div></div>
         <div className="panel p-4"><div className="label">Total wagered</div><div className="text-xl font-bold">{gold(totals.wagered)}</div></div>

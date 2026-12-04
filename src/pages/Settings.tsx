@@ -59,7 +59,7 @@ export default function Settings() {
       </section>
       <section id="limits" className="panel p-5 space-y-4">
         <h2 className="font-bold">Responsible play limits</h2>
-        <p className="text-sm text-muted">Even with free Gold, it’s healthy to set limits. Leave a box empty for no limit.</p>
+        <p className="text-sm text-muted">It’s healthy to set limits before you play. Leave a box empty for no limit.</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <label><span className="label">Daily loss limit (G)</span><input className="input mt-1" inputMode="numeric" value={draft.daily} onChange={(e) => setDraft({ ...draft, daily: e.target.value })} /></label>
           <label><span className="label">Session time limit (minutes)</span><input className="input mt-1" inputMode="numeric" value={draft.session} onChange={(e) => setDraft({ ...draft, session: e.target.value })} /></label>

@@ -35,3 +35,44 @@ describe('database access policies', () => {
     expect(sql).toContain('revoke all on function public.settle_instant_round from public, anon, authenticated');
   });
 });
+
+describe('Socotra Bank migration', () => {
+  const bank = readFileSync('supabase/migrations/20261204000000_socotra_bank.sql', 'utf8');
+  it('everyone starts at 0 Gold with no free top-ups', () => {
+    expect(bank).toContain('alter table public.player_wallets alter column balance set default 0');
+    expect(bank).toContain('drop function if exists public.reset_demo_balance()');
+    expect(bank).not.toMatch(/'bonus',\s*10000/);
+  });
+  it('players and staff have no direct write access to bank tables', () => {
+    for (const t of ['minecraft_links', 'bank_transfers', 'bank_state']) {
+      expect(bank).toContain(`alter table public.${t} enable row level security`);
+      expect(bank).not.toMatch(new RegExp(`on public\.${t} for (insert|update|delete|all)`));
+    }
+    expect(bank).toContain('revoke insert, update, delete on public.minecraft_links, public.bank_transfers, public.bank_state from anon, authenticated');
+  });
+  it('only the Edge Function can open deposits, reconcile, hold withdrawals or move the baseline', () => {
+    for (const f of ['bank_credit_wallet', 'bank_confirm_deposit', 'bank_open_deposit', 'bank_apply_reconciliation', 'bank_request_withdrawal', 'bank_set_ledger']) {
+      expect(bank).toContain(`revoke all on function public.${f} from public, anon, authenticated`);
+      expect(bank).not.toContain(`grant execute on function public.${f} `);
+    }
+  });
+  it('reconciliation is locked, versioned and re-checks the exact sum', () => {
+    expect(bank).toContain("pg_advisory_xact_lock(hashtext('socotra-bank'))");
+    expect(bank).toContain('if st.version <> p_version then return -1; end if;');
+    expect(bank).toContain("raise exception 'Reconciliation does not add up'");
+  });
+  it('staff actions are role-checked, need reasons and are audit-logged', () => {
+    expect(bank).toContain("r not in ('Owner', 'Administrator')");
+    expect(bank).toContain("if p_action in ('approve', 'reject') and length(trim(coalesce(p_reason, ''))) < 3");
+    expect(bank).toMatch(/insert into public\.audit_logs[\s\S]*'bank_' \|\| p_action/);
+  });
+  it('one open deposit/withdrawal per player, unique open amounts, one verified owner per Minecraft account', () => {
+    expect(bank).toContain('create unique index bank_one_open_deposit');
+    expect(bank).toContain('create unique index bank_one_open_withdrawal');
+    expect(bank).toContain('create unique index bank_pending_amount_unique');
+    expect(bank).toContain('create unique index minecraft_links_verified_uuid');
+  });
+  it('players can only cancel withdrawals before a payout starts, with a refund', () => {
+    expect(bank).toMatch(/t\.kind = 'withdrawal' and t\.status = 'queued' then[\s\S]*'refund', 'Withdrawal cancelled'/);
+  });
+});

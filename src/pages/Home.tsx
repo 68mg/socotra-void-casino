@@ -62,12 +62,12 @@ export default function Home() {
           {season && <span className="chip mb-3" style={{ background: `${season.color}22`, color: season.color, border: `1px solid ${season.color}55` }}>Seasonal event: {season.name}</span>}
           <div className="flex items-center gap-3 mb-3"><span className="glow"><Logo size={44} /></span><span className="text-[11px] font-bold tracking-[.35em] text-violet-200/80 uppercase">Stare into the void</span></div>
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="h-pixel text-xl sm:text-3xl void-text leading-snug">Socotra Void Casino</motion.h1>
-          <p className="mt-4 text-base sm:text-lg text-white/90">Welcome back, <b>{username}</b>! 40 original Minecraft-inspired games at the edge of the End — free virtual Gold and published odds, built for the EarthMC community.</p>
+          <p className="mt-4 text-base sm:text-lg text-white/90">Welcome back, <b>{username}</b>! 40 original Minecraft-inspired games at the edge of the End — free Practice mode, EarthMC Gold deposits and published odds, built for the EarthMC community.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button className="btn-void text-base px-6" onClick={() => nav('/game/gold-rush-slots')}><Pixel name="eye" size={18} /> Play Void Rush Slots</button>
             <Link className="btn-ghost text-base" to="/games">Browse all 40 games</Link>
           </div>
-          <p className="mt-4 text-xs text-muted">Unofficial community project. Gold is virtual, has no cash value and is separate from EarthMC server Gold.</p>
+          <p className="mt-4 text-xs text-muted">Unofficial community project. Deposit and withdraw EarthMC Gold at the Socotra Bank — never real money. 18+.</p>
         </div>
       </section>
 
